@@ -1,5 +1,5 @@
 resource "azurerm_key_vault" "kv" {
-  name                        = substr(lower("kv-finit-${var.environment}-${var.location_id}-01"), 0, 24)
+  name                        = substr(lower("kv-${var.project}-${var.environment}-${var.location_id}-01"), 0, 24)
   location                    = var.location
   resource_group_name         = data.azurerm_resource_group.rg.name
   enabled_for_disk_encryption = true
@@ -14,11 +14,11 @@ resource "azurerm_key_vault" "kv" {
   }
   
 }
-resource "azurerm_key_vault_secret" "secret_ai_found_api_key" {
-  name         = "ai-found-api-key"
+
+resource "azurerm_key_vault_secret" "secret_openai_api_key" {
+  name         = "azure-openai-api-key"
   key_vault_id = azurerm_key_vault.kv.id
   value        = azurerm_cognitive_account.openai.primary_access_key
- 
 }
  
  

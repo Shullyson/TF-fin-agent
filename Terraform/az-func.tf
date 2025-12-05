@@ -22,28 +22,23 @@ resource "azurerm_linux_function_app" "func" {
   app_settings = {
     "BLOB_CONNECTION_STRING" = azurerm_storage_account.storage.primary_connection_string
     "BLOB_PREFIX"            = "sharepoint-data"
-    "SHAREPOINT_CONTAINER"   = "finance-it-agent"
-    "AI_FOUND_API_KEY"  = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.secret_ai_found_api_key.id})"
-    "AI_FOUND_ENDPOINT" = "https://${azurerm_cognitive_account.openai.name}.openai.azure.com/openai/deployments/${azurerm_cognitive_deployment.openai_model_GPT4.name}/chat/completions?api-version=2025-01-01-preview"
+    "SHAREPOINT_CONTAINER"   = "sharepoint-ingestion"
+    "AZURE_OPENAI_API_KEY"   = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.secret_openai_api_key.id})"
+    "AZURE_OPENAI_ENDPOINT"  = "https://${azurerm_cognitive_account.openai.name}.openai.azure.com/openai/deployments/${azurerm_cognitive_deployment.openai_model_GPT4.name}/chat/completions?api-version=2025-01-01-preview"
     "SEARCH_ENDPOINT"   = "https://${azurerm_search_service.aisearch.name}.search.windows.net"
     "SEARCH_KEY"        = azurerm_search_service.aisearch.primary_key
-    "SEARCH_INDEX_NAME" = "rag-finance-it"
+    "SEARCH_INDEX_NAME" = "rag-shared-content"
 
-    "TENANT_NAME"         = var.environment == "PROD" ? "rtlgroup.sharepoint.com" : "rtlgrouplab.sharepoint.com"
-    "SHAREPOINT_BASE_URL" = var.environment == "PROD" ? "https://rtlgroup.sharepoint.com/sites/FinanceIT" : "https://rtlgrouplab.sharepoint.com/teams/RTLGroupIT"
-  
+    "TENANT_NAME"         = var.environment == "PROD" ? "contoso.sharepoint.com" : "contoso-dev.sharepoint.com"
+    "SHAREPOINT_BASE_URL" = var.environment == "PROD" ? "https://contoso.sharepoint.com/sites/CorporatePortal" : "https://contoso-dev.sharepoint.com/sites/EngineeringPortal"
+
     "SHAREPOINT_DRIVES" = var.environment == "PROD" ? jsonencode([
-      { "site_path" : "/sites/FinanceIT", "site_name" : "FinanceIT", "drive_name" : "TRANS4M Training Materials" },
-      { "site_path" : "/sites/FinanceIT", "site_name" : "FinanceIT", "drive_name" : "Preservation Hold Library" },
-      { "site_path" : "/sites/FinanceIT", "site_name" : "FinanceIT", "drive_name" : "Group Finance Referenced Applications" },
-      { "site_path" : "/sites/FinanceIT", "site_name" : "FinanceIT", "drive_name" : "GTRS Calendar / Newsletters" },
-      { "site_path" : "/sites/FinanceIT", "site_name" : "FinanceIT", "drive_name" : "Compliance" }
+      { "site_path" : "/sites/CorporatePortal", "site_name" : "CorporatePortal", "drive_name" : "Shared Documents" },
+      { "site_path" : "/sites/CorporatePortal", "site_name" : "CorporatePortal", "drive_name" : "Policies" },
+      { "site_path" : "/sites/CorporatePortal", "site_name" : "CorporatePortal", "drive_name" : "Templates" }
       ]) : jsonencode([
-      { "site_path" : "/teams/RTLGroupIT", "site_name" : "RTLGroupIT", "drive_name" : "Documents" },
-      { "site_path" : "/teams/RTLGroupIT", "site_name" : "RTLGroupIT", "drive_name" : "Form Templates" },
-      { "site_path" : "/teams/RTLGroupIT", "site_name" : "RTLGroupIT", "drive_name" : "Site Assets" },
-      { "site_path" : "/teams/RTLGroupIT", "site_name" : "RTLGroupIT", "drive_name" : "Style Library" },
-      { "site_path" : "/teams/RTLGroupIT", "site_name" : "RTLGroupIT", "drive_name" : "Site Pages" }
+      { "site_path" : "/sites/EngineeringPortal", "site_name" : "EngineeringPortal", "drive_name" : "Shared Documents" },
+      { "site_path" : "/sites/EngineeringPortal", "site_name" : "EngineeringPortal", "drive_name" : "Design Library" }
     ])
   }
 

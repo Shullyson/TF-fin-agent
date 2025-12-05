@@ -20,6 +20,6 @@ terraform {
   }
   cloud {
     hostname = "app.eu.terraform.io" 
-    organization = "rtlgroup-tf"
+    organization = "sample-terraform-org"
   }
 }
