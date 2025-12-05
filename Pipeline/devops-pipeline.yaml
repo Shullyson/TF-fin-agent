@@ -1,0 +1,58 @@
+name: Terraform deploy
+
+trigger:
+  branches: { include: [ main ] }
+
+pool: { vmImage: ubuntu-latest }
+
+variables:
+  - group: TF-Variables
+  - name: TF_ROOT
+    value: $(System.DefaultWorkingDirectory)/Terraform
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: "Shared/terraform-templates"
+      ref: refs/heads/main
+
+parameters:
+  - name: envs
+    type: object
+    default: [ TEST, PROD ]
+
+stages:
+  - ${{ each env in parameters.envs }}:
+    - stage: ${{ replace(env, '-', '_') }}_PLAN
+      displayName: ${{ env }} Plan
+      condition: always()
+      variables:
+        TF_VAR_devops_pat: $(devops_pat)
+        TFE_TOKEN: "$(tf_token)"
+      jobs:
+        - job: ${{ replace(env, '-', '_') }}_Plan
+          steps:
+            - template: YML-Templates/devops-tf-plan.yaml@templates
+              parameters:
+                target_env: ${{ env }}
+
+  - ${{ each env in parameters.envs }}:
+    - stage: ${{ replace(env, '-', '_') }}_APPLY
+      displayName: ${{ env }} Apply
+      dependsOn: ${{ replace(env, '-', '_') }}_PLAN
+      condition: eq(dependencies['${{ replace(env, '-', '_') }}_PLAN'].result, 'Succeeded')
+      variables:
+        TF_VAR_devops_pat: $(devops_pat)
+        TFE_TOKEN: "$(tf_token)"
+      jobs:
+        - deployment: ${{ replace(env, '-', '_') }}_Apply
+          environment: TF-$(project_name)-${{ env }}
+          workspace: { clean: all }
+          strategy:
+            runOnce:
+              deploy:
+                steps:
+                  - template: YML-Templates/devops-tf-apply.yaml@templates
+                    parameters:
+                      target_env: ${{ env }}
